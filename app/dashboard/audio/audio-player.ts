@@ -1,7 +1,0 @@
-<audio
-
- controls
-
- src={audioUrl}
-
-/>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ChangeEvent, type KeyboardEvent } from "react";
 import { Send, Search, Circle, X } from "lucide-react";
 
 import { useAuthStore } from "@/features/auth/store/auth-store";
@@ -21,9 +21,14 @@ interface DirectoryUser {
   lastName?: string;
 }
 
-function nameFor(u: DirectoryUser | undefined) {
+function nameFor(u?: DirectoryUser) {
   if (!u) return "Unknown";
-  return [u.firstName, u.lastName].filter(Boolean).join(" ") || u.email || "Unknown";
+
+  return (
+    [u.firstName, u.lastName].filter(Boolean).join(" ") ||
+    u.email ||
+    "Unknown"
+  );
 }
 
 function OnlineDot({ userId }: { userId: string }) {
@@ -66,17 +71,21 @@ export default function MessagesPage() {
     setDraft("");
   }
 
-  function userFor(id: string) {
+  function userFor(id: string): DirectoryUser | undefined {
     return users.find((u) => u.id === id);
   }
 
   const filteredUsers = users.filter(
     (u) =>
       u.id !== user?.uid &&
-      (nameFor(u).toLowerCase().includes(search.toLowerCase()) || !search)
+      (!search ||
+        nameFor(u).toLowerCase().includes(search.toLowerCase()))
   );
 
-  const activePartner = activePartnerId ? userFor(activePartnerId) : null;
+const activePartner: DirectoryUser | undefined =
+  activePartnerId !== null
+    ? userFor(activePartnerId)
+    : undefined;
 
   return (
     <div className="grid h-[calc(100vh-8rem)] gap-4 lg:grid-cols-[320px_1fr]">
@@ -97,7 +106,9 @@ export default function MessagesPage() {
             <p className="p-4 text-sm text-slate-500">No conversations yet.</p>
           ) : (
             conversations.map((c) => {
-              const partnerId = c.participants.find((p) => p !== user?.uid) ?? "";
+              const partnerId = c.participants.find((p) => p !== user?.uid);
+              if (!partnerId) return null;
+
               const partner = userFor(partnerId);
               return (
                 <button
@@ -159,8 +170,8 @@ export default function MessagesPage() {
             <div className="flex items-center gap-2 border-t border-white/5 p-4">
               <input
                 value={draft}
-                onChange={(e) => setDraft(e.target.value)}
-                onKeyDown={(e) => e.key === "Enter" && handleSend()}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setDraft(e.target.value)}
+                onKeyDown={(e: KeyboardEvent<HTMLInputElement>) => e.key === "Enter" && handleSend()}
                 placeholder="Type a message..."
                 className="input"
               />
@@ -191,7 +202,7 @@ export default function MessagesPage() {
               <Search size={14} className="text-slate-500" />
               <input
                 value={search}
-                onChange={(e) => setSearch(e.target.value)}
+                onChange={(e: ChangeEvent<HTMLInputElement>) => setSearch(e.target.value)}
                 placeholder="Search people..."
                 className="w-full bg-transparent text-sm text-white placeholder:text-slate-600 focus:outline-none"
               />
