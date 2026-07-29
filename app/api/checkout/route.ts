@@ -1,6 +1,4 @@
-import Stripe from "stripe";
-
-const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!);
+import { getStripe } from "@/lib/stripe";
 
 const PRICE_IDS: Record<string, string | undefined> = {
   premium: process.env.STRIPE_PRICE_PREMIUM,
@@ -15,7 +13,10 @@ export async function POST(request: Request) {
     );
   }
 
+  const stripe = getStripe();
+
   const { planId } = await request.json();
+
   const priceId = PRICE_IDS[planId];
 
   if (!priceId) {
@@ -25,14 +26,22 @@ export async function POST(request: Request) {
     );
   }
 
-  const origin = request.headers.get("origin") ?? "http://localhost:3000";
+  const origin =
+    request.headers.get("origin") ?? "http://localhost:3000";
 
   const session = await stripe.checkout.sessions.create({
     mode: "subscription",
-    line_items: [{ price: priceId, quantity: 1 }],
+    line_items: [
+      {
+        price: priceId,
+        quantity: 1,
+      },
+    ],
     success_url: `${origin}/dashboard?checkout=success`,
     cancel_url: `${origin}/pricing`,
   });
 
-  return Response.json({ url: session.url });
+  return Response.json({
+    url: session.url,
+  });
 }
