@@ -1,4 +1,4 @@
-import { getStripe } from "@/lib/stripe";
+import { getStripe } from "@/lib/stripe/stripe";
 
 const PRICE_IDS: Record<string, string | undefined> = {
   premium: process.env.STRIPE_PRICE_PREMIUM,
